@@ -118,6 +118,13 @@ async function main() {
 }
 
 // Server
-app.listen(8080, () => {
-    console.log("Server is listening on port 8080");
+// app.listen(8080, () => {
+//     console.log("Server is listening on port 8080");
+// });
+
+
+const PORT = process.env.PORT || 8080;
+
+app.listen(PORT, () => {
+    console.log(`Server is listening on port ${PORT}`);
 });
