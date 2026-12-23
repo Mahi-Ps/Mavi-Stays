@@ -1,0 +1,168 @@
+<% layout("/layouts/boilerplate") %>
+
+<div id="filters">
+
+    <div class="filter">
+        <i class="fa-solid fa-fire"></i>
+        <p>Trending</p>
+    </div>
+
+    <div class="filter">
+        <i class="fa-solid fa-bed"></i>
+        <p>Rooms</p>
+    </div>
+
+    <div class="filter">
+        <i class="fa-solid fa-mountain-sun"></i>
+        <p>Mountains</p>
+    </div>
+
+    <div class="filter">
+        <i class="fa-solid fa-city"></i>
+        <p>Iconic Cities</p>
+    </div>
+
+    <div class="filter">
+        <i class="fa-solid fa-water"></i>
+        <p>Lakefront</p>
+    </div>
+
+    <div class="filter">
+        <i class="fa-solid fa-campground"></i>
+        <p>Camping</p>
+    </div>
+
+    <div class="filter">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        <p>Beach</p>
+    </div>
+
+    <div class="filter">
+        <i class="fa-solid fa-house"></i>
+        <p>Cabins</p>
+    </div>
+
+    <div class="filter">
+        <i class="fa-solid fa-snowflake"></i>
+        <p>Arctic</p>
+    </div>
+
+    <div class="filter">
+        <i class="fa-solid fa-tree"></i>
+        <p>Nature</p>
+    </div>
+
+    <div class="filter">
+        <i class="fa-solid fa-person-swimming"></i>
+        <p>Amazing Pools</p>
+    </div>
+
+    <div class="filter">
+        <i class="fa-solid fa-hotel"></i>
+        <p>Luxury</p>
+    </div>
+
+    <!-- GST Toggle -->
+    <div class="form-field tax-switch">
+
+        <label for="switchMdLabel">
+            Display total price (Including 18% GST)
+        </label>
+
+        <div class="form-check form-switch">
+            <input
+                class="form-check-input"
+                type="checkbox"
+                role="switch"
+                id="switchMdLabel"
+            >
+
+            <label class="form-check-label" for="switchMdLabel">
+                Include GST
+            </label>
+        </div>
+
+    </div>
+
+</div>
+
+<h1>All Listings..!</h1>
+
+<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
+
+    <% for(let listing of allListings) { %>
+
+        <a href="/listings/<%= listing._id %>" 
+           class="col mb-4 text-decoration-none text-dark">
+
+            <div class="card">
+
+                <img
+                    src="<%= listing.image.url %>"
+                    class="card-img-top listing-link"
+                    alt="listing_image"
+                >
+
+                <div class="card-img-overlay">mahi</div>
+
+                <div class="card-body">
+
+                    <p class="card-text">
+
+                        <%= listing.title %>
+                        <br />
+
+                        <% if (listing.price != null) { %>
+
+                            ₹<span
+                                class="listing-price"
+                                data-price="<%= listing.price %>"
+                            ><%= listing.price.toLocaleString("en-IN") %></span>
+
+                        <% } else { %>
+
+                            Price not available
+
+                        <% } %>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </a>
+
+    <% } %>
+
+</div>
+
+<script>
+
+    const taxswitch = document.getElementById("switchMdLabel");
+
+    taxswitch.addEventListener("change", () => {
+
+        const prices = document.querySelectorAll(".listing-price");
+
+        const taxRate = 0.18;
+
+        prices.forEach(priceElement => {
+
+            const originalPrice = Number(priceElement.dataset.price);
+
+            let finalPrice = originalPrice;
+
+            if (taxswitch.checked) {
+                finalPrice = originalPrice * (1 + taxRate);
+            }
+
+            priceElement.textContent = finalPrice.toLocaleString("en-IN", {
+                maximumFractionDigits: 2
+            });
+
+        });
+
+    });
+
+</script>

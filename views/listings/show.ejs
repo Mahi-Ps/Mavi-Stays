@@ -1,0 +1,231 @@
+ 
+<% layout("/layouts/boilerplate") %>
+<script>
+    const mapboxToken = "<%= process.env.MAP_TOKEN %>";
+    const coordinates = <%- JSON.stringify(listing.geometry.coordinates) %>;
+    const listingLocation = <%- JSON.stringify(listing.location + ", " + listing.country) %>;
+</script>
+<div class="row mt-3">
+    <div class="col-8 offset-3">
+
+        <h1><b><%= listing.title %></b></h1>
+
+        <!-- Listing Card -->
+        <div class="card show-card">
+            <img
+                src="<%= listing.image.url %>"
+                class="card-img-top show-img"
+                alt="Listing Image"
+            >
+
+            <div class="card-body">
+                <p class="card-text">
+                    Description: <%= listing.description %>
+                    <br>
+
+                    &#8377;Price:
+                    <%= listing.price
+                        ? listing.price.toLocaleString("en-IN")
+                        : "N/A"
+                    %>
+                    <br>
+
+                    Location: <%= listing.location %>
+                    <br>
+
+                    Country: <%= listing.country %>
+                    <br>
+
+                    Owner: <%= listing.owner.username %>
+                    <br>
+
+                    Email: <%= listing.owner.email %>
+                </p>
+            </div>
+        </div>
+
+        <!-- Edit & Delete Listing: Only Owner -->
+        <% if (user && user._id.toString() === listing.owner._id.toString()) { %>
+
+            <div class="btns">
+                <a
+                    href="/listings/<%= listing._id %>/edit"
+                    class="edit-btn"
+                >
+                    Edit
+                </a>
+
+                <form
+                    method="POST"
+                    action="/listings/<%= listing._id %>?_method=DELETE"
+                >
+                    <button type="submit" class="delete-btn">
+                        Delete
+                    </button>
+                </form>
+            </div>
+
+        <% } %>
+
+        <hr>
+
+        <!-- Leave a Review -->
+        <% if (user) { %>
+
+            <div class="review-section">
+                <h3>Leave a Review</h3>
+
+                <form
+                    action="/listings/<%= listing._id %>/reviews"
+                    method="POST"
+                    class="needs-validation"
+                    novalidate
+                >
+
+                    <!-- Rating -->
+                    <div class="review-rating mb-3">
+                        <label for="rating" class="form-label">
+                            Rating
+                        </label>
+
+                        <input
+                            type="range"
+                            min="1"
+                            max="5"
+                            value="3"
+                            id="rating"
+                            name="review[rating]"
+                            class="form-range"
+                            required
+                        >
+                    </div>
+
+                    <!-- Comment -->
+                    <div class="review-comment mb-3">
+                        <label for="comment" class="form-label">
+                            Comments
+                        </label>
+
+                        <textarea
+                            id="comment"
+                            name="review[comment]"
+                            placeholder="Share your experience..."
+                            class="form-control"
+                            required
+                        ></textarea>
+
+                        <div class="invalid-feedback">
+                            Please provide a comment.
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="review-submit">
+                        Submit Review
+                    </button>
+
+                </form>
+            </div>
+
+        <% } %>
+
+        <hr>
+
+        <!-- Display Reviews -->
+        <div class="reviews-display mt-4">
+
+            <h3 class="mb-3">Customer Reviews</h3>
+
+            <% if (listing.reviews.length === 0) { %>
+
+                <p class="text-muted">
+                    No reviews yet. Be the first to review!
+                </p>
+
+            <% } else { %>
+
+                <div class="row">
+
+                    <% listing.reviews.forEach(review => { %>
+
+                        <div class="col-md-6 mb-3">
+
+                            <div class="card shadow-sm h-100">
+
+                                <div class="card-body">
+
+                                    <!-- Review Author -->
+                                    <h5 class="card-title">
+                                        Review by <%= review.author.username %>
+                                    </h5>
+
+                                    <!-- Starability Rating -->
+                                    <p
+                                        class="starability-result"
+                                        data-rating="<%= review.rating %>"
+                                    >
+                                        Rating: <%= review.rating %> out of 5
+                                    </p>
+
+                                    <!-- Comment -->
+                                    <p class="card-text">
+                                        <strong>Comment:</strong>
+                                        <%= review.comment %>
+                                    </p>
+
+                                </div>
+
+                                <div class="card-footer text-muted">
+                                    <small>Thank you for your feedback!</small>
+                                </div>
+
+                                <!-- Delete Review: Only Review Author -->
+                                <% if (
+                                    user &&
+                                    review.author &&
+                                    user._id.toString() === review.author._id.toString()
+                                ) { %>
+
+                                    <form
+                                        method="POST"
+                                        action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
+                                    >
+                                        <button
+                                            type="submit"
+                                            class="btn btn-danger btn-sm"
+                                        >
+                                            Delete Review
+                                        </button>
+                                    </form>
+
+                                <% } %>
+
+
+
+                            </div>
+
+                        </div>
+
+                    <% }) %>
+
+                </div>
+
+            <% } %>
+
+        </div>
+    </div>
+   <hr>
+
+<div class="map-container mt-4 mb-4">
+    <h3 class="mb-3">Where you'll be</h3>
+    <div id="map" class="map"></div>
+</div>
+
+  
+</div>
+
+
+<script src="/js/map.js"></script>
+    
+
+
